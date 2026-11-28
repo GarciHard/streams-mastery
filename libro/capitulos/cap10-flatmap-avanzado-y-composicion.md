@@ -206,7 +206,7 @@ List<String> allOrgNames = Stream.of(ceoNode)
 List<String> allFour = Stream.of(s1, s2, s3, s4).flatMap(Function.identity()).toList();
 
 // 2. Aplanar matriz 2D primitiva sin boxing
-int[] flat = Arrays.stream(new int[][]{{1, 2}, {3, 4}, {5, 6}})
+int[] flat = Arrays.stream(new int[][] { {1, 2}, {3, 4}, {5, 6} })
         .flatMapToInt(Arrays::stream).toArray();
 
 // 3. Recorrido de grafo de 2 saltos (2-Hop Reachability)

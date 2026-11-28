@@ -212,7 +212,7 @@ ConcurrentHashMap<String, Double> sumByDept = employees.parallelStream()
 ### 1. La Ley de Amdahl: Por qué 16 núcleos nunca dan 16× de velocidad
 Si una fracción $P$ de tu programa es paralelizable y la fracción $(1 - P)$ es inevitablemente secuencial (por ejemplo, leer la fuente, construir el resultado final o sincronizar), la aceleración máxima teórica con $N$ núcleos es:
 
-$$S(N) = \frac{1}{(1 - P) + \frac{P}{N}}$$
+$$S(N) = \frac{1}{(1 - P) + \frac{P}{N} }$$
 
 Si el 20% de tu pipeline es secuencial ($P = 0.80$), incluso con **infinitos núcleos** jamás superarás un *speedup* de $1 / 0.20 = 5\times$. Por eso eliminar barreras secuenciales (`sorted`, `limit` ordenado, `forEachOrdered`) suele dar más rendimiento que comprar más CPU.
 

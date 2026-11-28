@@ -1837,7 +1837,7 @@ List&lt;String&gt; allOrgNames = Stream.of(ceoNode)
 List&lt;String&gt; allFour = Stream.of(s1, s2, s3, s4).flatMap(Function.identity()).toList();
 
 // 2. Aplanar matriz 2D primitiva sin boxing
-int[] flat = Arrays.stream(new int[][]{{1, 2}, {3, 4}, {5, 6}})
+int[] flat = Arrays.stream(new int[][] { {1, 2}, {3, 4}, {5, 6} })
         .flatMapToInt(Arrays::stream).toArray();
 
 // 3. Recorrido de grafo de 2 saltos (2-Hop Reachability)
@@ -2239,7 +2239,7 @@ double piEstimate = 4.0 * insideCircle / samples;</code></pre>
 <h2>12.6 Ingeniería de Rendimiento Real: Ley de Amdahl, <em>False Sharing</em>, JMH y <code>ManagedBlocker</code></h2>
 <h3>1. La Ley de Amdahl: Por qué 16 núcleos nunca dan 16× de velocidad</h3>
 <p>Si una fracción <em class="math">P</em> de tu programa es paralelizable y la fracción <em class="math">(1 - P)</em> es inevitablemente secuencial (por ejemplo, leer la fuente, construir el resultado final o sincronizar), la aceleración máxima teórica con <em class="math">N</em> núcleos es:</p>
-<div class="math-block">S(N) = \frac{1}{(1 - P) + \frac{P}{N}}</div>
+<div class="math-block">S(N) = \frac{1}{(1 - P) + \frac{P}{N} }</div>
 <p>Si el 20% de tu pipeline es secuencial (<em class="math">P = 0.80</em>), incluso con <strong>infinitos núcleos</strong> jamás superarás un <em>speedup</em> de <em class="math">1 / 0.20 = 5×</em>. Por eso eliminar barreras secuenciales (<code>sorted</code>, <code>limit</code> ordenado, <code>forEachOrdered</code>) suele dar más rendimiento que comprar más CPU.</p>
 <h3>2. <em>False Sharing</em> en líneas de caché de 64 bytes</h3>
 <p>Los procesadores modernos leen la RAM en bloques llamados <strong>líneas de caché (<em>cache lines</em>) de 64 bytes</strong>. Si dos hilos de un <code>parallelStream()</code> actualizan posiciones contiguas de un mismo arreglo (por ejemplo, <code>counters[0]++</code> en el Hilo 1 y <code>counters[1]++</code> en el Hilo 2), ambos elementos viven en la <strong>misma línea de caché</strong>. Cada escritura invalida la caché L1 del otro núcleo (<em>cache line bouncing</em>), haciendo el código paralelo más lento que el secuencial. <strong>Solución:</strong> cada hilo debe acumular en su propia instancia privada devuelta por <code>supplier()</code> en <code>collect()</code>, nunca en ranuras adyacentes compartidas.</p>

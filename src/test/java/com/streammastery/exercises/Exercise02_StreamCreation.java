@@ -81,7 +81,7 @@ public class Exercise02_StreamCreation {
 
         List<Integer> fibonacci = Stream.iterate(new int[]{0, 1},
                         pair -> new int[]{pair[1], pair[0] + pair[1]})
-                .map(pair -> pair[1])
+                .map(pair -> pair[0])
                 .limit(10)
                 .toList();
 
@@ -167,7 +167,7 @@ public class Exercise02_StreamCreation {
 
         UnaryOperator<Long> collatzStep = num -> {
             if ( num == 1L ) return 0L;
-            return (num % 2L == 0L) ? num / 2L : (num * 3) + 1;
+            return (num % 2L == 0L) ? num / 2L : (num * 3L) + 1L;
         };
 
         List<Long> collatz = Stream.iterate(6L, hasNext, collatzStep).toList();
@@ -201,6 +201,10 @@ public class Exercise02_StreamCreation {
         List<String> l1 = List.of("Google", "Meta");
         String[] arr = {"Amazon", "Apple"};
         Set<String> set = Set.of("Netflix");
+
+
+        String sample = "una\rcadena";
+        sample.lines().filter(Predicate.not(String::isBlank)).forEach(System.out::print);
 
         // TODO: Combine all 3 sources into a single Stream<String> and collect to List
 
