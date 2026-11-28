@@ -54,7 +54,6 @@ aside.sidebar {
   border-right: 1px solid #1e293b;
   display: flex;
   flex-direction: column;
-  transition: width 0.2s ease, min-width 0.2s ease, padding 0.2s ease;
 }
 body.sidebar-collapsed aside.sidebar {
   width: 0;
@@ -3533,8 +3532,27 @@ function toggleTheme() {
   try { localStorage.setItem('bookTheme', isDark ? 'dark' : 'light'); } catch (_) {}
 }
 
+function findTopVisibleAnchor() {
+  const candidates = document.querySelectorAll('main.content h1, main.content h2, main.content h3, main.content h4, main.content p, main.content pre, main.content blockquote, main.content .table-wrap');
+  for (const el of candidates) {
+    const rect = el.getBoundingClientRect();
+    if (rect.bottom > 16) {
+      return { el, top: rect.top };
+    }
+  }
+  return null;
+}
+
 function toggleSidebar() {
+  const anchor = findTopVisibleAnchor();
   const collapsed = document.body.classList.toggle('sidebar-collapsed');
+  if (anchor) {
+    const newTop = anchor.el.getBoundingClientRect().top;
+    const delta = newTop - anchor.top;
+    if (Math.abs(delta) > 1) {
+      window.scrollBy({ top: delta, behavior: 'instant' });
+    }
+  }
   try { localStorage.setItem('sidebarCollapsed', collapsed ? '1' : '0'); } catch (_) {}
 }
 
