@@ -54,6 +54,61 @@ aside.sidebar {
   border-right: 1px solid #1e293b;
   display: flex;
   flex-direction: column;
+  transition: width 0.2s ease, min-width 0.2s ease, padding 0.2s ease;
+}
+body.sidebar-collapsed aside.sidebar {
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  border-right: none;
+  overflow: hidden;
+}
+.sidebar-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.collapse-sidebar-btn {
+  background: #1e293b;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  line-height: 1;
+}
+.collapse-sidebar-btn:hover {
+  color: #fbbf24;
+  border-color: #fbbf24;
+}
+.reopen-sidebar-btn {
+  display: none;
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  z-index: 998;
+  background: #0f172a;
+  color: #fbbf24;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+  cursor: pointer;
+}
+.reopen-sidebar-btn:hover {
+  background: #1e293b;
+}
+body.sidebar-collapsed .reopen-sidebar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+body.sidebar-collapsed main.content {
+  max-width: 1020px;
 }
 .brand {
   font-size: 1.02rem;
@@ -347,12 +402,19 @@ hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
     transition: left 0.2s ease;
     box-shadow: 4px 0 24px rgba(0,0,0,0.4);
   }
+  body.sidebar-collapsed aside.sidebar {
+    width: 340px;
+    min-width: 340px;
+    padding: 18px 14px 28px 14px;
+    overflow-y: auto;
+  }
   aside.sidebar.mobile-open { left: 0; }
   .mobile-menu-btn { display: inline-block; }
+  .reopen-sidebar-btn, .collapse-sidebar-btn { display: none !important; }
   main.content { padding: 24px 18px 80px 18px; }
 }
 @media print {
-  aside.sidebar, .mobile-menu-btn { display: none !important; }
+  aside.sidebar, .mobile-menu-btn, .reopen-sidebar-btn { display: none !important; }
   main.content { max-width: 100%; padding: 0; }
   .book-section { page-break-before: always; border: none; }
   pre, table, blockquote { break-inside: avoid; }
@@ -360,10 +422,16 @@ hr { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
 </style>
 </head>
 <body>
+<button class="reopen-sidebar-btn" onclick="toggleSidebar()" title="Mostrar índice (Ctrl/Cmd + B)">☰ Índice</button>
 <button class="mobile-menu-btn" onclick="document.querySelector('aside.sidebar').classList.toggle('mobile-open')">☰ Índice</button>
 <aside class="sidebar">
-  <div class="brand">Java Streams: De Cero a Héroe MAANG</div>
-  <div class="brand-sub">Edición Java 25 LTS · Español (MX)</div>
+  <div class="sidebar-header">
+    <div>
+      <div class="brand">Java Streams: De Cero a Héroe MAANG</div>
+      <div class="brand-sub">Edición Java 25 LTS · Español (MX)</div>
+    </div>
+    <button type="button" class="collapse-sidebar-btn" onclick="toggleSidebar()" title="Ocultar barra lateral (Ctrl/Cmd + B)">«</button>
+  </div>
   <div class="controls">
     <div class="search-wrap">
       <input id="navSearch" type="text" placeholder="Buscar tema, método o JEP..." oninput="filterNav()" autocomplete="off">
@@ -3459,8 +3527,24 @@ function normalizeText(str) {
   return (str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
+function toggleSidebar() {
+  const collapsed = document.body.classList.toggle('sidebar-collapsed');
+  try { localStorage.setItem('sidebarCollapsed', collapsed ? '1' : '0'); } catch (_) {}
+}
+
 // Build lightweight full-book text index per chapter on load
 window.addEventListener('DOMContentLoaded', () => {
+  try {
+    if (localStorage.getItem('sidebarCollapsed') === '1') {
+      document.body.classList.add('sidebar-collapsed');
+    }
+  } catch (_) {}
+  document.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+      e.preventDefault();
+      toggleSidebar();
+    }
+  });
   document.querySelectorAll('section.book-section').forEach(sec => {
     sectionTextCache.set(sec.id, normalizeText(sec.textContent));
   });
